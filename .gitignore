@@ -1,0 +1,9 @@
+.env
+*.tfstate
+*.tfstate.backup
+*.key
+*.pem
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
