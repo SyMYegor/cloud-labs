@@ -1,6 +1,6 @@
 # ЛР 01. Контейнеризація застосунку засобами Docker
 
-Варіант 2 — каталог книг бібліотеки. Python 3.14, Flask, Gunicorn.
+Варіант 2 каталог книг бібліотеки. Python 3.14, Flask, Gunicorn.
 Команди для PowerShell виконуються з теки lab01.
 
 ## Локальний запуск
@@ -20,7 +20,7 @@ docker build -t sadkovyi-02-app:1.0.0 .
 docker run -d --name books-app -p 8080:8080 -e APP_NAME="Каталог книг" sadkovyi-02-app:1.0.0
 ```
 
-APP_NAME задає назву сервісу (типово books-service), APP_PORT — внутрішній порт (типово 8080).
+APP_NAME задає назву сервісу (типово books-service), APP_PORT - внутрішній порт (типово 8080).
 Dockerfile.full використовує повний базовий образ для порівняння розмірів.
 
 ## Перевірка
