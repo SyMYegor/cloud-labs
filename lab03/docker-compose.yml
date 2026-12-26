@@ -1,0 +1,92 @@
+name: lr03-sadkovyi-02
+services:
+  minio:
+    # Sadkovyi Yehor: офіційний minio/minio прибрали з Docker Hub, тому беру публічне дзеркало того самого випуску.
+    image: public.ecr.aws/k0u9g4f1/quay/minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: lab3-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - backend
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend
+
+  app:
+    image: ${APP_IMAGE}
+    build: .
+    pull_policy: never
+    container_name: lab3-app
+    restart: unless-stopped
+    depends_on:
+      minio:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    environment:
+      APP_PORT: 8080
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      S3_BUCKET: sadkovyi-02-media
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${HOST_PORT}:8080"
+    networks:
+      - backend
+      - frontend
+
+  adminer:
+    image: adminer:5
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT}:8080"
+    networks:
+      - backend
+
+volumes:
+  minio-data:
+  pgdata:
+
+networks:
+  backend:
+  frontend:
