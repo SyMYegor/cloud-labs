@@ -1,0 +1,8 @@
+# Sadkovyi Yehor: простір імен для варіанта 2 (Каталог книг бібліотеки)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab5-sadkovyi
+  labels:
+    course: cloud-computing
+    lab: "05"

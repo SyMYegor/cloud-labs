@@ -1,0 +1,35 @@
+# Sadkovyi Yehor: початковий маніфест Deployment варіанта 2 (завдання 3)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: lab5-sadkovyi
+  labels:
+    app: sadkovyi-02-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sadkovyi-02-app
+  template:
+    metadata:
+      labels:
+        app: sadkovyi-02-app
+    spec:
+      containers:
+        - name: app
+          image: sadkovyi-02-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_PORT
+              value: "8080"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi

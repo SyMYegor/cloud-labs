@@ -19,6 +19,9 @@ tfplan
 crash.log
 crash.*.log
 
+# Секрети Kubernetes (у репозиторії зберігається лише secret.example.yaml)
+secret.yaml
+
 # Спадщина попередніх робіт
 .env
 *.key
