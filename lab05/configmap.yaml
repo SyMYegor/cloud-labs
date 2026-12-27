@@ -1,0 +1,12 @@
+# Sadkovyi Yehor: параметри конфігурації варіанта 2 (Каталог книг бібліотеки)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: lab5-sadkovyi
+data:
+  APP_PORT: "8080"
+  APP_ENV: "kubernetes"
+  APP_TITLE: "Каталог книг бібліотеки"
+  LOG_LEVEL: "info"
+  PAGE_SIZE: "20"
