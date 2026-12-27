@@ -1,0 +1,8 @@
+# Sadkovyi Yehor: шаблон змінних для варіанта 2 (реальний terraform.tfvars у Git не комітиться)
+project_name  = "sadkovyi-02"
+app_context   = "../lab01"
+app_image_tag = "sadkovyi-02-app:1.0.0"
+app_port      = 8080
+db_password   = "change-me-local-only"
+# Windows: розкоментуйте наступний рядок
+# docker_host = "npipe:////./pipe/docker_engine"
