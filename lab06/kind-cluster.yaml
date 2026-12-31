@@ -1,0 +1,13 @@
+# Sadkovyi Yehor: конфігурація кластера kind з 2 робочими вузлами та портом 30080 для ЛР 6
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: cloud-lab
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # Sadkovyi Yehor: прокидання NodePort 30080 на робочу станцію для перевірки та навантаження
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+  - role: worker
+  - role: worker

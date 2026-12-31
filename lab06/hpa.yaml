@@ -1,0 +1,35 @@
+# Sadkovyi Yehor: горизонтальне автомасштабування Deployment app за CPU для ЛР 6
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          # Sadkovyi Yehor: ціль 60% від requests.cpu (100m), тобто 60m на под
+          averageUtilization: 60
+  behavior:
+    scaleUp:
+      # Sadkovyi Yehor: масштабування вгору без затримки, максимум +2 поди за 15 секунд
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+    scaleDown:
+      # Sadkovyi Yehor: скорочене вікно стабілізації 60 с для демонстрації в межах заняття
+      stabilizationWindowSeconds: 60
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 30

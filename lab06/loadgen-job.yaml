@@ -1,0 +1,23 @@
+# Sadkovyi Yehor: Job-генератор HTTP-навантаження всередині кластера на 240 секунд
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadgen
+spec:
+  # Sadkovyi Yehor: 4 паралельні поди-генератори без повторних запусків при помилці
+  parallelism: 4
+  completions: 4
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: loadgen
+          image: busybox:1.37
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              end=$(($(date +%s)+240))
+              while [ $(date +%s) -lt $end ]; do
+                wget -q -O /dev/null http://app.lab.svc.cluster.local/
+              done

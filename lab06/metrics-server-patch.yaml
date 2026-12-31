@@ -1,0 +1,14 @@
+# Sadkovyi Yehor: патч metrics-server для роботи із самопідписаними сертифікатами kubelet у kind
+spec:
+  template:
+    spec:
+      containers:
+        - name: metrics-server
+          args:
+            - --cert-dir=/tmp
+            - --secure-port=10250
+            - --kubelet-preferred-address-types=InternalIP,Hostname
+            - --kubelet-use-node-status-port
+            - --metric-resolution=15s
+            # Sadkovyi Yehor: вимикаємо перевірку TLS kubelet лише для навчального кластера kind
+            - --kubelet-insecure-tls

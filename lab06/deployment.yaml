@@ -1,0 +1,67 @@
+# Sadkovyi Yehor: фінальний Deployment books-service з ресурсами та пробами справності (ЛР 6)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  labels:
+    app: app
+spec:
+  replicas: 2
+  # Sadkovyi Yehor: зберігаємо 5 попередніх ревізій для можливості відкату
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Sadkovyi Yehor: дозволяємо +1 додатковий под і 0 недоступних під час оновлення
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+        - name: app
+          image: sadkovyi-02-app:1.0.0
+          # Sadkovyi Yehor: використовуємо образ, попередньо завантажений у вузли kind
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_PORT
+              value: "8080"
+          # Sadkovyi Yehor: запити (база для HPA) та верхні межі ресурсів контейнера (QoS Burstable)
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
+          # Sadkovyi Yehor: стартова проба дає застосунку до 60 с на запуск (2 с * 30 спроб)
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          # Sadkovyi Yehor: проба готовності керує наявністю пода у списку EndpointSlices
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          # Sadkovyi Yehor: проба живучості перезапускає контейнер після 3 невдалих перевірок
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3

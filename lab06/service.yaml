@@ -1,0 +1,16 @@
+# Sadkovyi Yehor: Service типу NodePort для доступу до books-service на порту 30080
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+spec:
+  type: NodePort
+  selector:
+    # Sadkovyi Yehor: спрямовуємо трафік на поди з міткою app=app
+    app: app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      # Sadkovyi Yehor: порт збігається з containerPort у kind-cluster.yaml
+      nodePort: 30080
